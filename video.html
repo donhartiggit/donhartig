@@ -379,22 +379,16 @@
     }
     .work-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
-      grid-template-rows: auto auto;
+      grid-template-columns: repeat(3, 1fr);
       gap: 1.5px;
       background: var(--border);
     }
     .work-item {
       position: relative; overflow: hidden;
       background: var(--panel);
-      aspect-ratio: auto;
+      aspect-ratio: 16 / 9;
       cursor: pointer;
     }
-    .work-item:first-child {
-      grid-row: span 2;
-      min-height: 600px;
-    }
-    .work-item:not(:first-child) { min-height: 280px; }
     .work-thumb {
       width: 100%; height: 100%;
       object-fit: cover;
@@ -762,11 +756,7 @@
       .hero-avatar { width: 50vw; right: 2rem; }
       .hero-stats { right: 2rem; }
       .services-grid { grid-template-columns: 1fr; }
-      .work-grid {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto;
-      }
-      .work-item:first-child { grid-row: span 1; min-height: 300px; grid-column: span 2; }
+      .work-grid { grid-template-columns: 1fr 1fr; }
       .about-grid { grid-template-columns: 1fr; gap: 3rem; }
       .testimonials-grid { grid-template-columns: 1fr; }
       .process-cols { grid-template-columns: 1fr; gap: 3rem; }
@@ -776,7 +766,6 @@
       .hero-avatar { display: none; }
       .hero-stats { position: static; margin-top: 3rem; justify-content: flex-start; }
       .work-grid { grid-template-columns: 1fr; }
-      .work-item:first-child { grid-column: span 1; }
       .skills-grid { grid-template-columns: 1fr; }
       #cta { padding: 4rem 2rem; }
       .footer-grid { grid-template-columns: 1fr; }
@@ -982,7 +971,19 @@
     </div>
 
     <div class="work-grid" id="workGrid">
-      <!-- Item 1 — featured video sample -->
+      <!-- Item 0 — Majikfood Probiotic Yoghurt (most recent addition) -->
+      <a href="https://youtu.be/w6nPo2BwMn0" class="work-item work-item-video" data-cat="commercial video" aria-label="Play Majikfood Probiotic Yoghurt" style="display:block;" onclick="return openVideoModal(event,'w6nPo2BwMn0');">
+        <img class="work-thumb" src="https://img.youtube.com/vi/w6nPo2BwMn0/hqdefault.jpg" alt="Majikfood Probiotic Yoghurt thumbnail" loading="lazy" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/w6nPo2BwMn0/mqdefault.jpg';" />
+        <div class="work-overlay">
+          <p class="work-cat">Latest · Play</p>
+          <h3 class="work-title">MAJIKFOOD PROBIOTIC YOGHURT</h3>
+        </div>
+        <div class="work-play" aria-label="Play video">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+        </div>
+      </a>
+
+      <!-- Item 1 — Siamaya Chocolate TV Ad -->
       <a href="https://youtu.be/yM6qxM0ZMaA" class="work-item work-item-video" data-cat="commercial video" aria-label="Play Siamaya Chocolate TV Ad" style="display:block;" onclick="return openVideoModal(event,'yM6qxM0ZMaA');">
         <img class="work-thumb" src="https://img.youtube.com/vi/yM6qxM0ZMaA/hqdefault.jpg" alt="Siamaya Chocolate TV Ad thumbnail" loading="lazy" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/yM6qxM0ZMaA/mqdefault.jpg';" />
         <div class="work-overlay">
