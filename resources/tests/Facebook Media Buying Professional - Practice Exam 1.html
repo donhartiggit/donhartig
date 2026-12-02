@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Buying Mock Exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exam-hall precise; nothing decorative between the candidate and the question.
+   IDEA: a printed exam booklet with a timetable-style answer sheet.
+   PICTURE: the exam itself; question numbers hang large in a left column; results become a marked score sheet.
+   COLOUR and TYPE: white, black, signal red for wrong, deep green for right; Archivo wide for numbers, Archivo for text.
+   LAYOUT: strict left edge, thick top rules, sticky progress strip, one column of questions. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b;--redsoft:light-dark(#fde8ec,#3a0d16);--green:light-dark(#0a7a3d,#3ccf7f);--greensoft:light-dark(#e5f4ea,#0e2a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,16px)}
+header{border-top:10px solid var(--ink);padding:36px 0 24px}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+.lede{max-width:66ch;margin:0;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px;font-size:14px}
+.meta b{display:block;font-stretch:112%;font-size:24px;line-height:1.1}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-top:3px solid var(--ink);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.track{flex:1 1 160px;height:6px;background:var(--line)}
+.track i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
+.count,.timer{font-stretch:112%;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,label:focus-within{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.q{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 20px;padding:28px 0;border-top:1px solid var(--line)}
+.q .n{font-stretch:125%;font-weight:800;font-size:40px;line-height:1;color:var(--ink)}
+.q .topic{font-size:13px;color:var(--mute);margin-bottom:4px}
+.q h2{font-size:17px;font-weight:600;line-height:1.45;margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--ink)}
+.opt input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--ink);flex:none}
+.opt .k{font-weight:800;font-stretch:112%;flex:none;width:1.2em}
+.opt.sel{border-color:var(--ink);background:var(--soft)}
+.done .opt{cursor:default}
+.opt.right{border-color:var(--green);background:var(--greensoft)}
+.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+.tag{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap;padding-left:8px}
+.opt.right .tag{color:var(--green)}.opt.wrong .tag{color:var(--red)}
+.verdict{font-weight:800;font-size:14px;margin-bottom:6px}
+.q.ok .n{color:var(--green)}.q.bad .n{color:var(--red)}
+.q.ok .verdict{color:var(--green)}.q.bad .verdict{color:var(--red)}
+.why{margin-top:12px;padding:12px 14px;background:var(--soft);font-size:15px;border-left:3px solid var(--ink)}
+.foot{border-top:3px solid var(--ink);padding:24px 0 64px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.foot p{margin:0;color:var(--mute);font-size:14px;flex:1 1 260px}
+#result{display:none;border-top:10px solid var(--ink);padding:32px 0 28px}
+#result.show{display:block}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:end}
+.big{font-stretch:125%;font-weight:800;font-size:clamp(64px,14vw,120px);line-height:.9;font-variant-numeric:tabular-nums}
+.pass{font-size:22px;font-weight:800;font-stretch:112%;margin:0}
+.pass.yes{color:var(--green)}.pass.no{color:var(--red)}
+.score p{margin:4px 0 0;color:var(--mute)}
+.topics{margin-top:28px;display:grid;gap:6px}
+.trow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:14px}
+.trow .m{height:10px;background:var(--line)}
+.trow .m i{display:block;height:100%;background:var(--ink)}
+.trow span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.only-wrong .q.ok{display:none}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+#jump{color:var(--red);font-weight:700}
+@media(max-width:600px){.q{grid-template-columns:1fr}.q .n{font-size:32px;margin-bottom:8px}.score{grid-template-columns:1fr}.trow{grid-template-columns:minmax(0,1fr) 4em}.trow .m{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Meta Media Buying Professional — practice exam</h1>
+  <p class="lede">40 original questions modelled on the 410-101 exam areas: campaign setup, buying and bidding, budgets, audiences, the pixel and Conversions API, optimization and troubleshooting, and measurement. Pick one answer per question, then submit to see your score and a marked answer sheet with explanations.</p>
+  <div class="meta">
+    <div><b>40</b>questions</div>
+    <div><b>105 min</b>timer, like the real exam</div>
+    <div><b>70%</b>practice pass mark</div>
+  </div>
+</header>
+
+<div class="bar"><div class="wrap">
+  <span class="count" id="count">0 / 40 answered</span>
+  <div class="track"><i id="prog"></i></div>
+  <span class="timer" id="timer">105:00</span>
+  <button id="submitTop">Submit</button>
+</div></div>
+
+<main class="wrap">
+  <section id="result" aria-live="polite"></section>
+  <div id="exam"></div>
+  <div class="foot">
+    <p id="hint">Unanswered questions are marked wrong. <span id="jump"></span></p>
+    <button id="submit">Submit exam</button>
+    <button class="ghost" id="restart">Start over</button>
+  </div>
+</main>
+
+<script>
+{
+const Q=[
+["Campaign setup","An online retailer wants to drive purchases on its website. Which campaign objective should it choose?",["Traffic","Engagement","Sales","Awareness"],2,"The Sales objective optimizes delivery for conversion events such as Purchase. Traffic optimizes for link clicks or landing page views, which do not necessarily lead to purchases."],
+["Campaign setup","A B2B software company wants prospects to submit their details without leaving Facebook or Instagram. Which objective and setup fits best?",["Traffic objective sending to a landing page","Leads objective with an instant form","Engagement objective optimized for post engagement","Awareness objective with reach optimization"],1,"The Leads objective with instant forms lets people submit pre-filled details inside the app, which reduces friction compared with sending them to an external page."],
+["Campaign setup","What does Advantage campaign budget do?",["Sets a fixed budget for each ad set that cannot be changed","Automatically distributes one campaign-level budget across ad sets toward the best opportunities","Caps the total amount the ad account can spend","Guarantees an equal share of budget for every ad set"],1,"Advantage campaign budget (formerly campaign budget optimization) sets the budget at campaign level and shifts spend in real time toward the ad sets with the best results."],
+["Campaign setup","An advertiser wants ads to run only between 9 a.m. and 6 p.m. on weekdays. What budget setup is required to schedule ads this way?",["A daily budget","A lifetime budget","An account spending limit","A campaign spending limit"],1,"Ad scheduling (dayparting) is available only with a lifetime budget, because the system needs to know total spend for the whole flight to pace it across the chosen hours."],
+["Budgets","An ad set has a daily budget of $100. Which statement about daily spend is accurate?",["It will never spend more than $100 on any day","It can spend up to 75% more on a given day, but no more than 7 times the daily budget over a calendar week","It can spend up to double the budget every day","It spends exactly $100 every day regardless of opportunities"],1,"With daily budgets Meta can spend up to 75% above the daily budget on days with better opportunities, while keeping weekly spend within 7× the daily budget."],
+["Budgets","A client wants to make sure total spend across every campaign in the ad account never exceeds $50,000. What should you set?",["A campaign spending limit on one campaign","An account spending limit","A bid cap","A lifetime budget on each ad set"],1,"An account spending limit caps total spend across all campaigns in the ad account. A campaign spending limit only applies to the campaign it is set on."],
+["Bidding","Which bid strategy aims to spend the full budget and get the most results possible, with no cost control?",["Bid cap","Cost per result goal","Highest volume","ROAS goal"],2,"Highest volume (formerly lowest cost) spends the full budget and gets as many results as possible. It is the default and needs no cost input."],
+["Bidding","An advertiser needs the average cost per purchase to stay around $25 while scaling volume. Which bid strategy fits best?",["Highest volume","Cost per result goal","Bid cap","Highest value"],1,"Cost per result goal (formerly cost cap) aims to keep the average cost per result at or below the amount you set while getting as much volume as possible."],
+["Bidding","What does a bid cap control?",["The average cost per result across the campaign","The maximum amount bid in any single auction","The total amount spent per day","The minimum return on ad spend"],1,"A bid cap sets the highest bid the system will place in any auction. It gives the most control, but if set too low, the ad set can under-deliver and not spend its budget."],
+["Bidding","An e-commerce brand wants each dollar spent to return at least $4 in purchase value. Which bid strategy should it use, and what does it require?",["Bid cap; requires a Purchase event","ROAS goal; requires purchase values to be passed with conversion events","Cost per result goal; requires a lead form","Highest volume; requires a catalog"],1,"A ROAS goal (minimum ROAS) needs value data, so the pixel or Conversions API must send purchase value and currency with each conversion event."],
+["Buying","Which buying type gives predictable reach and controlled frequency at a price fixed when you book?",["Auction","Reservation (reach and frequency)","Advantage+ sales campaign","Dynamic creative"],1,"Reservation buying lets you plan and book campaigns in advance with predictable reach and frequency, and the price is fixed at the time of booking."],
+["Auction","How does Meta's ad auction determine which ad wins?",["The highest bid always wins","The ad with the largest daily budget wins","Total value, which combines the bid, estimated action rates and ad quality","The ad with the highest click-through rate in the last 7 days wins"],2,"The auction picks the ad with the highest total value: bid × estimated action rates + ad quality. A high-quality, relevant ad can beat a higher bid."],
+["Auction","Two ad sets from the same advertiser target heavily overlapping audiences. What is the most likely result?",["Both ads enter the same auction and drive up the advertiser's own costs","Meta enters only the ad with the highest total value, so the other ad set can under-deliver","Both ad sets are automatically merged","The campaign is rejected"],1,"Meta prevents an advertiser's ads from competing against each other in one auction. It enters the strongest one, so overlapping ad sets can split learning and under-deliver."],
+["Optimization","Roughly how many optimization events does an ad set typically need to exit the learning phase?",["10 events in 1 day","About 50 events within 7 days after the last significant edit","500 events within 30 days","100 events in 24 hours"],1,"The learning phase usually ends after about 50 optimization events within 7 days of the last significant edit. Performance is less stable during learning."],
+["Optimization","An ad set shows the status 'Learning limited'. Which action is most likely to help?",["Add more ad sets with narrow, separate audiences","Combine similar ad sets, broaden targeting or optimize for a more frequent event","Lower the budget","Make daily edits to creative"],1,"Learning limited means the ad set is unlikely to reach enough optimization events. Consolidating ad sets, broadening audiences, raising budget or choosing a higher-funnel event all increase event volume."],
+["Optimization","Which change is NOT a significant edit that sends an ad set back into the learning phase?",["Changing the bid strategy","Adding a new ad to the ad set","Changing the ad set name","Changing targeting"],2,"Renaming an ad set does not affect delivery. Changes to targeting, creative (including adding ads), optimization event, bid strategy or large budget changes can restart learning."],
+["Optimization","A campaign's cost per result has risen steadily over three weeks while frequency climbed above 6 for a small audience. What is the most likely cause and fix?",["Pixel failure; reinstall the pixel","Creative fatigue; refresh creative or broaden the audience","Bid too high; add a bid cap","Wrong objective; switch to Engagement"],1,"Rising frequency with rising costs in a small audience is a classic sign of creative fatigue. New creative, a larger audience or a frequency cap help."],
+["Optimization","Advantage+ placements show a higher cost per result on one placement than the others. Why might removing that placement fail to lower overall cost?",["Placements can't be removed","The breakdown effect: the system shifts spend to placements while their marginal cost is low, so averages don't show where the next dollar works best","Removing placements always increases reach","Costs are averaged at account level"],1,"This is the breakdown effect. The system optimizes for lowest marginal cost overall; a placement with a higher average cost may still have provided cheap results early. Removing it often raises total cost."],
+["Placements","Why does Meta generally recommend Advantage+ placements?",["They guarantee the lowest CPM on Facebook Feed","They give the system more opportunities to find results at the lowest overall cost","They only run on Instagram","They remove the need for creative in multiple sizes"],1,"More placements give the delivery system more options to find the cheapest results, improving efficiency. You should still supply assets suited to each placement."],
+["Creative","Which aspect ratio is recommended for full-screen Stories and Reels placements?",["1.91:1","1:1","16:9","9:16"],3,"Stories and Reels are full-screen vertical placements, so 9:16 assets fill the screen and perform best."],
+["Audiences","What is the maximum retention window for a website custom audience?",["30 days","90 days","180 days","365 days"],2,"Website custom audiences can include people who visited in the past 1 to 180 days."],
+["Audiences","Which is the minimum requirement for a lookalike audience source?",["A custom audience of at least 100 people from one country","A saved audience of at least 10,000 people","Any interest-based audience","A page with 1,000 followers"],0,"A lookalike source must contain at least 100 people from a single country. Meta recommends larger, high-quality sources such as top customers."],
+["Audiences","Which is NOT a source for an engagement custom audience?",["People who watched a video","People who opened an instant form","People who engaged with an Instagram account","People on a Google Ads remarketing list"],3,"Engagement custom audiences come from interactions with Meta assets: videos, instant forms, Facebook Pages, Instagram accounts, events and more. External platform lists aren't a source."],
+["Audiences","What does Advantage+ audience do?",["Restricts delivery strictly to the interests you enter","Uses your audience inputs as suggestions and can find people beyond them who are likely to convert","Excludes all existing customers","Targets only lookalike audiences"],1,"With Advantage+ audience, your inputs act as suggestions. The system can go beyond them when it predicts better results."],
+["Audiences","An ad for a housing rental platform must declare which special ad category?",["Housing","Social issues, elections or politics","None, if the ad runs only on Instagram","Financial products and services"],0,"Housing ads must use the Housing special ad category, which limits targeting options such as age, gender and detailed targeting to prevent discrimination."],
+["Signals","What is the main advantage of using the Conversions API alongside the Meta pixel?",["It replaces the need for a catalog","It sends events from the server, making data more reliable when browser signals are lost","It lowers CPMs automatically","It increases the learning phase threshold"],1,"The Conversions API sends events directly from your server, so it is less affected by browser restrictions, ad blockers and connection issues. Used with the pixel, it improves data coverage."],
+["Signals","An advertiser sends the same Purchase event from both the pixel and the Conversions API. How does Meta avoid counting it twice?",["It counts only browser events","It deduplicates matching events using event_name and event_id","It averages the two values","Advertisers must choose one source per campaign"],1,"Send the same event_name and event_id from both sources. Meta then deduplicates them and keeps one event."],
+["Signals","How can an advertiser improve Event Match Quality for Conversions API events?",["Send more customer information parameters, such as hashed email and phone","Increase the daily budget","Use more ad sets","Switch to a bid cap"],0,"Event Match Quality reflects how well customer information in events matches Meta accounts. Sending more hashed identifiers (email, phone, external ID, fbp/fbc) improves matching."],
+["Signals","Which standard event should fire when a customer completes checkout, and which parameters matter most for value optimization?",["AddToCart with content_name","InitiateCheckout with num_items","Purchase with value and currency","ViewContent with content_ids"],2,"Purchase marks a completed sale. Passing value and currency enables ROAS reporting, value optimization and ROAS goals."],
+["Catalog","What do Advantage+ catalog ads (formerly dynamic ads) need in order to retarget people with the products they viewed?",["A lead form and a page","A product catalog and pixel or app events with matching content IDs","A reservation buy","A Brand Lift study"],1,"Catalog ads match product IDs from pixel or app events (such as ViewContent and AddToCart) to items in the catalog, then show people the relevant products."],
+["Campaign setup","In an Advantage+ sales (shopping) campaign, how can an advertiser limit how much is spent reaching existing customers?",["Exclude all custom audiences in every ad","Set an existing customer budget cap after defining existing customers","Use a bid cap","Turn off Advantage+ placements"],1,"You define existing customers with custom audiences, then set a cap on the share of budget spent reaching them, so most spend goes to new customers."],
+["Creative","What does dynamic creative (or flexible format) do?",["Rotates ads equally regardless of results","Combines multiple images, videos, headlines and text into variations and delivers the best combinations to each person","Automatically translates ads","Creates catalog ads without a catalog"],1,"You supply several assets and the system mixes them into combinations, learning which work best for different people."],
+["Reach","A brand wants to control how often people see its awareness ads in an auction campaign. Where is a frequency cap available?",["Any objective, at the ad level","The Awareness objective when optimizing for reach","The Sales objective with highest value","Only with a bid cap"],1,"In auction buying, a frequency cap is available with the Awareness objective when the performance goal is reach. Reservation buying also lets you control frequency."],
+["Measurement","What is the default attribution setting for most new conversion-optimized ad sets?",["1-day click","7-day click and 1-day view","28-day click and 28-day view","1-day view only"],1,"The default attribution setting is 7-day click and 1-day view, meaning conversions within 7 days of a click or 1 day of a view are counted."],
+["Measurement","Which test best answers: 'How many purchases happened only because people saw our ads?'",["A/B test","Conversion Lift test","Brand Lift test","Ad relevance diagnostics"],1,"A Conversion Lift test compares a group that could see the ads with a randomized holdout group that couldn't, measuring incremental conversions."],
+["Measurement","A brand wants to measure whether its video campaign increased ad recall and awareness. Which study should it use?",["Conversion Lift","Brand Lift","A/B test of placements","Attribution comparison"],1,"Brand Lift studies poll test and control groups to measure changes in ad recall, awareness and other brand metrics caused by the ads."],
+["Measurement","What is the key principle of a reliable A/B test in Ads Manager?",["Change as many variables as possible at once","Test one variable, with audiences split so the same person isn't in both groups","Run it for one day only","Use different budgets in each version"],1,"A/B tests should change one variable (creative, audience, placement, etc.) and use randomized, non-overlapping groups so the difference can be attributed to that variable."],
+["Measurement","Which is NOT one of the ad relevance diagnostics?",["Quality ranking","Engagement rate ranking","Conversion rate ranking","CPM ranking"],3,"The three ad relevance diagnostics are quality ranking, engagement rate ranking and conversion rate ranking, each compared with ads competing for the same audience."],
+["Measurement","An A/B test shows version B won with 62% confidence. What should the advertiser conclude?",["B is definitely better; scale it immediately","The result is not conclusive; consider running longer or with more budget","A is better","The test failed and data is invalid"],1,"Low confidence means the result could easily be due to chance. Meta treats higher confidence levels as more reliable, so extend the test or add budget before deciding."],
+["Optimization","A campaign uses a bid cap and is spending only 30% of its budget. What is the most likely fix?",["Lower the bid cap further","Raise the bid cap or switch to highest volume","Add more narrow ad sets","Shorten the attribution window"],1,"A bid cap set too low means the ads lose many auctions and under-spend. Raising the cap or using an automatic strategy lets the ad set compete."]
+];
+const L="ABCD",TIME=105*60;
+let ans={},done=false,left=TIME,tick;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(){
+  $("exam").innerHTML=Q.map((q,i)=>`<article class="q" id="q${i}"><div class="n">${i+1}</div><div><div class="topic">${esc(q[0])}</div><h2 id="h${i}">${esc(q[1])}</h2><div class="verdict" hidden></div><div class="opts" role="radiogroup" aria-labelledby="h${i}">${q[2].map((o,j)=>`<label class="opt" data-q="${i}" data-o="${j}"><input type="radio" name="r${i}" value="${j}"><span class="k">${L[j]}</span><span>${esc(o)}</span><span class="tag"></span></label>`).join("")}</div><div class="why" hidden>${esc(q[4])}</div></div></article>`).join("");
+}
+function progress(){
+  const n=Object.keys(ans).length;
+  $("count").textContent=`${n} / ${Q.length} answered`;
+  $("prog").style.width=n/Q.length*100+"%";
+  const miss=Q.findIndex((_,i)=>!(i in ans));
+  $("jump").innerHTML=!done&&n<Q.length&&miss>=0?`<a href="#q${miss}" style="color:inherit">Next unanswered: question ${miss+1}</a>`:"";
+}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function startTimer(){
+  clearInterval(tick);left=TIME;$("timer").textContent=fmt(left);$("timer").classList.remove("low");
+  tick=setInterval(()=>{left--;$("timer").textContent=fmt(Math.max(left,0));if(left<=300)$("timer").classList.add("low");if(left<=0){clearInterval(tick);submit(true)}},1000);
+}
+function submit(auto){
+  if(done)return;done=true;clearInterval(tick);
+  let right=0;const by={};
+  Q.forEach((q,i)=>{
+    const el=$("q"+i),pick=ans[i],ok=pick===q[3];if(ok)right++;
+    (by[q[0]]=by[q[0]]||[0,0])[1]++;if(ok)by[q[0]][0]++;
+    el.classList.add("done",ok?"ok":"bad");
+    const v=el.querySelector(".verdict");v.hidden=false;
+    v.textContent=ok?"Correct":pick===undefined?`Not answered — correct answer: ${L[q[3]]}`:`Incorrect — you chose ${L[pick]}, correct answer: ${L[q[3]]}`;
+    el.querySelector(".why").hidden=false;
+    el.querySelectorAll(".opt").forEach(o=>{
+      const j=+o.dataset.o,inp=o.querySelector("input");inp.disabled=true;o.classList.remove("sel");
+      if(j===q[3]){o.classList.add("right");o.querySelector(".tag").textContent=j===pick?"Your answer ✓":"Correct answer"}
+      else if(j===pick){o.classList.add("wrong");o.querySelector(".tag").textContent="Your answer ✗"}
+    });
+  });
+  const pct=Math.round(right/Q.length*100),pass=pct>=70,used=TIME-Math.max(left,0);
+  const topics=Object.entries(by).map(([t,[r,n]])=>`<div class="trow"><span>${esc(t)}</span><span class="m"><i style="width:${r/n*100}%"></i></span><span>${r} / ${n}</span></div>`).join("");
+  $("result").innerHTML=`<div class="score"><div class="big">${pct}%</div><div><p class="pass ${pass?"yes":"no"}">${pass?"Passed":"Not yet"} — ${right} of ${Q.length} correct</p><p>${Q.length-right} wrong or unanswered · time used ${fmt(used)}${auto?" · time ran out":""}</p></div></div><div class="topics">${topics}</div><div class="tools"><button id="onlyWrong">Show only wrong answers</button><button class="ghost" id="again">Retake exam</button></div><p class="note">The 70% pass mark is a practice target; Meta doesn't publish the real exam's passing score. Questions are original practice items, not actual exam questions.</p>`;
+  $("result").classList.add("show");
+  $("submit").disabled=$("submitTop").disabled=true;$("hint").firstChild.textContent="Review below: green is the correct answer, red is a wrong choice. ";
+  progress();window.scrollTo({top:$("result").offsetTop-60,behavior:"smooth"});
+  $("onlyWrong").onclick=e=>{const on=$("exam").classList.toggle("only-wrong");e.target.textContent=on?"Show all questions":"Show only wrong answers"};
+  $("again").onclick=reset;
+}
+function reset(){
+  ans={};done=false;render();$("exam").classList.remove("only-wrong");
+  $("result").classList.remove("show");$("result").innerHTML="";
+  $("submit").disabled=$("submitTop").disabled=false;$("hint").firstChild.textContent="Unanswered questions are marked wrong. ";
+  progress();startTimer();window.scrollTo({top:0,behavior:"smooth"});
+}
+let armed=false;
+function trySubmit(){
+  const n=Object.keys(ans).length;
+  if(n<Q.length&&!armed){armed=true;[$("submit"),$("submitTop")].forEach(b=>b.textContent=`${Q.length-n} unanswered — submit anyway?`);setTimeout(()=>{armed=false;$("submit").textContent="Submit exam";$("submitTop").textContent="Submit"},4000);return}
+  armed=false;$("submit").textContent="Submit exam";$("submitTop").textContent="Submit";submit(false);
+}
+$("exam").addEventListener("change",e=>{
+  if(done||e.target.type!=="radio")return;
+  const i=+e.target.name.slice(1);ans[i]=+e.target.value;
+  $("q"+i).querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel",+o.dataset.o===ans[i]));
+  progress();
+});
+$("submit").onclick=trySubmit;$("submitTop").onclick=trySubmit;
+$("restart").onclick=reset;
+render();progress();startTimer();
+}
+</script>
+</body>
+</html>
